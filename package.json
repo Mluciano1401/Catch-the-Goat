@@ -1,0 +1,22 @@
+{
+  "name": "atrapa-al-objetivo",
+  "version": "1.0.0",
+  "description": "Videojuego multijugador web en tiempo real: dos equipos compiten por capturar al Objetivo y llevarlo a su fuerte.",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node test/simulate.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1",
+    "three": "^0.186.1"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.1"
+  }
+}

@@ -1,0 +1,16 @@
+# Despliegue en Render (https://render.com): New → Blueprint → elige este repositorio.
+# Las salas viven en memoria, así que debe haber una sola instancia del servidor.
+services:
+  - type: web
+    name: atrapa-al-objetivo
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Render pone un proxy delante: la IP real del jugador llega en X-Forwarded-For
+      - key: TRUST_PROXY
+        value: "1"

@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Catch the Goat</title>
+  <link rel="preload" as="image" href="/img/cover.jpg" imagesrcset="/img/cover-small.jpg 640w, /img/cover.jpg 1024w" imagesizes="100vw" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#1a1036" />
+  <link rel="apple-touch-icon" href="/img/icons/icon-180.png" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>🐑</text></svg>" />
+  <script type="importmap">{ "imports": { "three": "/vendor/three/three.module.js" } }</script>
+</head>
+<body>
+  <div id="conn" class="conn">Conectando…</div>
+  <div id="toast" class="toast"></div>
+
+  <!-- ===================== MENÚ ===================== -->
+  <!-- ===================== INICIO ===================== -->
+  <section id="screen-start" class="screen active" aria-label="Pantalla de inicio">
+    <div class="start-backdrop" style="background-image:url(/img/cover-small.jpg)"></div>
+    <img class="start-cover" src="/img/cover.jpg" srcset="/img/cover-small.jpg 640w, /img/cover.jpg 1024w" sizes="100vw" alt="Catch the Goat" />
+    <div class="start-ui">
+      <button id="btn-play" class="btn primary play">▶ JUGAR</button>
+      <p class="start-hint">Toca la pantalla o pulsa <kbd>Enter</kbd> para empezar</p>
+      <p id="start-season" class="start-season"></p>
+    </div>
+  </section>
+
+  <section id="screen-menu" class="screen">
+    <div class="menu-wrap">
+      <header class="brand">
+        <div class="logo">★</div>
+        <h1>Catch the<br /><span>Goat</span></h1>
+        <p>Dos equipos. Un Objetivo. Encuéntralo, atrápalo y llévalo a tu fuerte antes que el rival… o, si te toca ser el Objetivo, sobrevive.</p>
+      </header>
+
+      <div class="card">
+        <label class="field">
+          <span>Tu nombre</span>
+          <input id="in-name" maxlength="16" placeholder="Escribe tu nombre" autocomplete="off" />
+        </label>
+        <div class="field">
+          <span>Vista</span>
+          <div class="seg" id="view-toggle">
+            <button data-view="3d" class="on">3D</button>
+            <button data-view="2d">2D clásica</button>
+          </div>
+        </div>
+        <button id="btn-quick" class="btn primary btn-desc">⚡ Jugar ya<small>Entra a una sala pública con gente o con bots</small></button>
+        <button id="btn-create" class="btn btn-desc">🔒 Crear sala privada<small>Solo para tus amigos: compártela con el código o el enlace</small></button>
+        <div class="join-row">
+          <input id="in-code" maxlength="6" placeholder="CÓDIGO" autocomplete="off" />
+          <button id="btn-join" class="btn">Unirse</button>
+        </div>
+      </div>
+
+      <div class="card" id="progress-card">
+        <div class="card-head"><h2>Tu progreso</h2><div id="progress-level" class="progress-level"></div></div>
+        <div>
+          <h3 class="sub">Retos de hoy</h3>
+          <ul id="daily-list" class="daily-list"></ul>
+        </div>
+        <div id="stats-grid" class="stats-grid"></div>
+        <details class="ach-box">
+          <summary>Logros <span id="ach-count"></span></summary>
+          <div id="ach-grid" class="ach-grid"></div>
+        </details>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Ranking</h2><button id="btn-rank-refresh" class="btn ghost small">Actualizar</button></div>
+        <div class="seg" id="rank-tabs">
+          <button data-period="day" class="on">Hoy</button>
+          <button data-period="week">Semana</button>
+          <button data-period="all">Siempre</button>
+        </div>
+        <ol id="rank-list" class="rank-list"><li class="empty">Cargando…</li></ol>
+        <p class="hint">Partida jugada 1 · victoria 10 · captura 3 · escape 3 · placaje 1. Solo cuentan las partidas con al menos 2 personas.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Salas abiertas</h2><button id="btn-refresh" class="btn ghost small">Actualizar</button></div>
+        <ul id="room-list" class="room-list"><li class="empty">No hay salas todavía. Pulsa ⚡ Jugar ya para abrir una.</li></ul>
+      </div>
+
+      <details class="card how">
+        <summary>¿Cómo se juega?</summary>
+        <ul>
+          <li><b>Cazadores (Rojo y Azul):</b> encuentren al Objetivo, tóquenlo para capturarlo y llévenlo a su fuerte. Derriben a los rivales con <kbd>Espacio</kbd> para robarles al Objetivo.</li>
+          <li><b>Objetivo:</b> escóndete en los arbustos 🌿, usa objetos y, si te atrapan, pulsa <kbd>Espacio</kbd> repetidamente para forcejear y escapar.</li>
+          <li>Cada 30 s la posición del Objetivo se revela a todos durante 3 s.</li>
+          <li>Gana el equipo que lleve al Objetivo a su fuerte. Si se acaba el tiempo (o el Objetivo escapa varias veces), gana el Objetivo.</li>
+          <li>Movimiento: <kbd>WASD</kbd> o flechas · Objetos: <kbd>1</kbd> <kbd>2</kbd> (o <kbd>Q</kbd> <kbd>E</kbd>) · Ayuda: <kbd>H</kbd></li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <!-- ===================== SALA ===================== -->
+  <section id="screen-lobby" class="screen">
+    <div class="lobby-wrap">
+      <div class="lobby-head">
+        <div>
+          <small><span id="lobby-label">Código de la sala</span> <span id="lobby-visibility" class="tag"></span></small>
+          <div class="code-row"><span id="lobby-code" class="room-code">----</span><button id="btn-copy" class="btn ghost small">Copiar enlace</button></div>
+        </div>
+        <button id="btn-leave" class="btn ghost">Salir</button>
+      </div>
+
+      <div class="lobby-grid">
+        <div class="card">
+          <div class="card-head"><h2>Jugadores <span id="lobby-count"></span></h2></div>
+          <ul id="lobby-members" class="members"></ul>
+          <div class="host-only bot-row">
+            <button id="btn-add-bot" class="btn small">+ Añadir bot</button>
+            <button id="btn-remove-bot" class="btn ghost small">− Quitar bot</button>
+          </div>
+        </div>
+
+        <div class="card char-card">
+          <div class="card-head"><h2>Tu personaje</h2></div>
+          <canvas id="preview-canvas" class="preview"></canvas>
+          <div id="customizer"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Reglas de la partida</h2></div>
+          <!-- Los invitados ven las reglas como información; solo el anfitrión las cambia -->
+          <dl id="rules-info" class="rules-info guest-only"></dl>
+          <label class="field host-only">
+            <span>Tipo de partida</span>
+            <select id="sel-visibility">
+              <option value="public">🌐 Pública — aparece en «Salas abiertas»</option>
+              <option value="private">🔒 Privada — solo con el código</option>
+            </select>
+          </label>
+          <label class="field host-only">
+            <span>Duración</span>
+            <select id="sel-duration">
+              <option value="60">1 minuto</option>
+              <option value="120">2 minutos</option>
+              <option value="180">3 minutos</option>
+              <option value="240">4 minutos</option>
+              <option value="300">5 minutos</option>
+            </select>
+          </label>
+          <label class="field host-only">
+            <span>Nivel</span>
+            <select id="sel-level"></select>
+          </label>
+          <div id="next-match" class="next-match"></div>
+          <label class="field host-only">
+            <span>El Objetivo gana si escapa…</span>
+            <select id="sel-escapes">
+              <option value="0">Desactivado</option>
+              <option value="3">3 veces</option>
+              <option value="5">5 veces</option>
+            </select>
+          </label>
+          <p class="hint">Los roles se sortean al iniciar: un jugador al azar será el <b>Objetivo</b> y el resto se reparte entre los equipos <b class="red">Rojo</b> y <b class="blue">Azul</b>.</p>
+          <button id="btn-start" class="btn primary host-only">Iniciar partida</button>
+          <p id="wait-host" class="hint guest-only">Esperando a que el anfitrión inicie la partida…</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PARTIDA ===================== -->
+  <section id="screen-game" class="screen">
+    <canvas id="game-canvas"></canvas>
+    <canvas id="game-canvas-3d"></canvas>
+    <div id="storm-flash" class="storm-flash"></div>
+    <div class="hud">
+      <div id="touch-pad" class="touch-pad"><div class="stick"><span></span></div></div>
+      <div class="hud-top">
+        <div id="hud-role" class="pill"></div>
+        <div class="timer-box"><div id="hud-timer" class="timer">0:00</div><small id="hud-reveal"></small></div>
+        <div id="hud-target" class="pill target-status"></div>
+      </div>
+      <div id="hud-banner" class="banner"></div>
+      <ul id="hud-feed" class="feed"></ul>
+      <div id="hud-roster" class="roster"></div>
+
+      <div class="hud-bottom">
+        <div id="hud-effects" class="effects"></div>
+        <div id="hud-struggle" class="struggle">
+          <div class="bar"><span></span></div>
+          <small>¡Pulsa ESPACIO repetidamente para liberarte!</small>
+        </div>
+        <div class="hotbar">
+          <div class="slot" id="slot-0"></div>
+          <div class="slot" id="slot-1"></div>
+          <div class="slot action" id="slot-action"></div>
+        </div>
+      </div>
+
+      <div id="hud-level" class="level-tag"></div>
+      <canvas id="minimap"></canvas>
+      <div class="corner-btns">
+        <button id="btn-help" class="btn ghost small">Ayuda (H)</button>
+        <button id="btn-exit" class="btn ghost small">Salir</button>
+        <button id="btn-emote" class="btn ghost small" title="Emotes (teclas 3 a 8)">😀</button>
+        <span id="hud-ping" class="ping" title="Latencia con el servidor"></span>
+      </div>
+      <div id="emote-bar" class="emote-bar hidden"></div>
+      <pre id="perf-panel" class="perf-panel hidden"></pre>
+      <div id="help-panel" class="panel hidden"></div>
+      <div id="end-overlay" class="overlay hidden"></div>
+      <div id="role-reveal" class="reveal hidden" aria-live="polite">
+        <div class="reveal-card">
+          <small class="reveal-kicker">Tu rol en esta partida</small>
+          <h2 class="reveal-title"></h2>
+          <div class="reveal-team"></div>
+          <div class="reveal-body">
+            <canvas class="reveal-model"></canvas>
+            <div class="reveal-info">
+              <ul class="reveal-goals"></ul>
+              <div class="reveal-squad"></div>
+            </div>
+          </div>
+          <div class="reveal-level"></div>
+          <div class="reveal-bar"><span></span></div>
+          <small class="reveal-count"></small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
